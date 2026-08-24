@@ -1,6 +1,6 @@
-# Mercari Pulse
+# Ras Pulse
 
-Mercari Pulse 是一个面向 Mercari JP（煤炉）的低延迟桌面关键词监控器。它在独立的 Electron 主进程中持续检查最新商品，检测到建立基线后出现的新商品时，通过桌面通知和应用内列表提醒用户。
+Ras Pulse 是一个面向 Mercari JP（煤炉）的低延迟桌面关键词监控器。它在独立的 Electron 主进程中持续检查最新商品，检测到建立基线后出现的新商品时，通过桌面通知和应用内列表提醒用户。
 
 ## 功能
 
