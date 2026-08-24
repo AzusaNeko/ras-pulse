@@ -2,6 +2,9 @@ import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import type { MercariItem, Subscription } from '../shared/types'
 
 const SEARCH_URL = 'https://api.mercari.jp/v2/entities:search'
+const REQUEST_TIMEOUT_MS = 8_000
+
+export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
 interface ApiItem {
   id?: string
@@ -71,9 +74,14 @@ export function parseSearchResponse(
 }
 
 export class MercariClient implements ItemSource {
+  constructor(
+    private readonly fetcher: FetchLike = globalThis.fetch,
+    private readonly timeoutMs = REQUEST_TIMEOUT_MS
+  ) {}
+
   async search(subscription: Subscription): Promise<MercariItem[]> {
     const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 8_000)
+    const timeout = setTimeout(() => controller.abort(), this.timeoutMs)
     const searchCondition: Record<string, unknown> = {
       keyword: subscription.keyword,
       sort: 'SORT_CREATED_TIME',
@@ -110,7 +118,7 @@ export class MercariClient implements ItemSource {
     }
 
     try {
-      const response = await fetch(SEARCH_URL, {
+      const response = await this.fetcher(SEARCH_URL, {
         method: 'POST',
         signal: controller.signal,
         headers: {
@@ -131,6 +139,11 @@ export class MercariClient implements ItemSource {
         console.error(JSON.stringify(payload).slice(0, 2_000))
       }
       return parseSearchResponse(payload, subscription)
+    } catch (error) {
+      if (controller.signal.aborted) {
+        throw new Error('Mercari 请求超时，请检查网络或系统代理')
+      }
+      throw error
     } finally {
       clearTimeout(timeout)
     }

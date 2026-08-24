@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, Notification, screen, shell, Tray } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeImage, net, Notification, screen, shell, Tray } from 'electron'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AppSettings, MercariItem, NewSubscription, Subscription } from '../shared/types'
@@ -238,7 +238,8 @@ function registerIpc(): void {
 }
 
 app.whenReady().then(async () => {
-  engine = new MonitorEngine(new MercariClient(), new JsonStore(join(app.getPath('userData'), 'state.json')))
+  const mercariClient = new MercariClient((input, init) => net.fetch(input, init))
+  engine = new MonitorEngine(mercariClient, new JsonStore(join(app.getPath('userData'), 'state.json')))
   await engine.start()
   engine.on('snapshot', (snapshot) => broadcast({ type: 'snapshot', snapshot }))
   engine.on('newItem', (item) => {
