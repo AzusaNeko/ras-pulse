@@ -46,6 +46,29 @@ describe('Mercari client', () => {
     expect(result[0]).toMatchObject({ id: 'm123', price: 18000, detectedAt: 1234, subscriptionId: 'watch-1' })
   })
 
+  it('maps Mercari Shops results to the shops product route', () => {
+    const result = parseSearchResponse({ items: [
+      {
+        id: '2JLVrjYGogvEbks8Xvz8wM',
+        name: 'ブルガリ ビーゼロワン',
+        price: 217_840,
+        thumbnails: ['https://assets.mercari-shops-static.com/example.webp'],
+        itemType: 'ITEM_TYPE_BEYOND'
+      },
+      {
+        id: 'm123',
+        name: '普通商品',
+        price: 1_000,
+        itemType: 'ITEM_TYPE_MERCARI'
+      }
+    ] }, { id: 'watch-1', keyword: '相机' }, 1234)
+
+    expect(result.map((item) => item.url)).toEqual([
+      'https://jp.mercari.com/shops/product/2JLVrjYGogvEbks8Xvz8wM',
+      'https://jp.mercari.com/item/m123'
+    ])
+  })
+
   it('uses an injected fetch implementation for search requests', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('global fetch must not be used') }))
     const injectedFetch = vi.fn(async () => new Response(JSON.stringify({

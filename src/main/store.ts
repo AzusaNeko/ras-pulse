@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { AppSettings, MercariItem, Subscription } from '../shared/types'
+import { buildMercariItemUrl } from './mercari-item-url'
 
 export interface PersistedState {
   subscriptions: Subscription[]
@@ -40,7 +41,10 @@ export class JsonStore implements StateStore {
         ...parsed,
         settings: { ...defaultState.settings, ...parsed.settings },
         subscriptions: parsed.subscriptions ?? [],
-        recentItems: parsed.recentItems ?? [],
+        recentItems: (parsed.recentItems ?? []).map((item) => ({
+          ...item,
+          url: buildMercariItemUrl(item)
+        })),
         seenBySubscription: parsed.seenBySubscription ?? {}
       }
     } catch (error) {

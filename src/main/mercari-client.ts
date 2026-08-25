@@ -1,5 +1,6 @@
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import type { MercariItem, Subscription } from '../shared/types'
+import { buildMercariItemUrl } from './mercari-item-url'
 
 const SEARCH_URL = 'https://api.mercari.jp/v2/entities:search'
 const REQUEST_TIMEOUT_MS = 8_000
@@ -13,6 +14,7 @@ interface ApiItem {
   thumbnails?: string[]
   status?: string
   created?: number | string
+  itemType?: string
 }
 
 interface SearchResponse {
@@ -63,8 +65,13 @@ export function parseSearchResponse(
       name: item.name,
       price: numericPrice,
       thumbnail: item.thumbnails?.[0] ?? '',
-      url: `https://jp.mercari.com/item/${encodeURIComponent(item.id)}`,
+      url: buildMercariItemUrl({
+        id: item.id,
+        itemType: item.itemType,
+        thumbnail: item.thumbnails?.[0]
+      }),
       status: item.status ?? 'ITEM_STATUS_UNSPECIFIED',
+      itemType: item.itemType,
       createdAt: item.created == null ? undefined : Number(item.created),
       detectedAt,
       subscriptionId: subscription.id,
