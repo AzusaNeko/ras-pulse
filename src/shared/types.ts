@@ -24,6 +24,7 @@ export interface MercariItem {
   thumbnail: string
   url: string
   status: string
+  itemType?: string
   createdAt?: number
   detectedAt: number
   subscriptionId: string
